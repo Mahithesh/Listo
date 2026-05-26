@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: #f0fdf4;
+  --color-primary-100: #dcfce7;
+  --color-primary-500: #22c55e;
+  --color-primary-600: #16a34a;
+  --color-primary-700: #15803d;
+  --color-primary-900: #14532d;
+  
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: #f8fafc;
+  font-family: var(--font-sans);
+  color: #0f172a;
+}
+
+/* Custom scrollbar for webkit */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Base interactive transitions */
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* ═══════════════════════════════════════════
+   CHECKOUT ANIMATIONS
+   ═══════════════════════════════════════════ */
+
+/* ── Payment spinner ── */
+.checkout-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Item drop into box ── */
+.checkout-drop-item {
+  opacity: 0;
+  transform: translateY(-100px) scale(0.8);
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  margin-bottom: 6px;
+}
+.checkout-drop-item.dropped {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* ── The delivery box ── */
+.checkout-box {
+  position: relative;
+  width: 220px;
+  height: 130px;
+  margin-top: auto;
+  transition: all 0.6s ease;
+}
+
+/* Box body (cardboard look) */
+.checkout-box-body {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 110px;
+  background: linear-gradient(135deg, #d4a574 0%, #c4915c 50%, #b8844f 100%);
+  border-radius: 6px 6px 12px 12px;
+  box-shadow:
+    0 8px 30px rgba(180, 130, 70, 0.3),
+    inset 0 -3px 0 rgba(0,0,0,0.08),
+    inset 0 2px 0 rgba(255,255,255,0.15);
+  overflow: hidden;
+}
+
+/* Cardboard texture lines */
+.checkout-box-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 8px,
+      rgba(0,0,0,0.02) 8px,
+      rgba(0,0,0,0.02) 9px
+    );
+}
+
+/* Dark stripe on the box */
+.checkout-box-body::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 8%;
+  right: 8%;
+  height: 24px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 4px;
+}
+
+/* ── Box flaps (lid) ── */
+.checkout-box-lid {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 30px;
+  perspective: 300px;
+}
+
+.checkout-box-flap-back,
+.checkout-box-flap-front {
+  position: absolute;
+  width: 100%;
+  height: 30px;
+  background: linear-gradient(135deg, #dbb68a 0%, #c4915c 100%);
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom center;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}
+
+/* Flaps open state (dropping phase) */
+.checkout-box.dropping .checkout-box-flap-back {
+  transform: rotateX(-160deg);
+}
+.checkout-box.dropping .checkout-box-flap-front {
+  transform: rotateX(160deg);
+}
+
+/* Flaps closing */
+.checkout-box.closing .checkout-box-flap-back {
+  transform: rotateX(-10deg);
+  transition-delay: 0s;
+}
+.checkout-box.closing .checkout-box-flap-front {
+  transform: rotateX(10deg);
+  transition-delay: 0.15s;
+}
+
+/* Flaps sealed (closed flat) */
+.checkout-box.sealed .checkout-box-flap-back,
+.checkout-box.sealed .checkout-box-flap-front {
+  transform: rotateX(0deg);
+}
+
+/* ── Packing tape ── */
+.checkout-tape {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 40px;
+  background: rgba(200, 180, 120, 0.5);
+  border-radius: 3px;
+  z-index: 10;
+  animation: tapeAppear 0.4s ease-out forwards;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.checkout-tape::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: rgba(0,0,0,0.08);
+}
+
+@keyframes tapeAppear {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+/* ── Sealed box bounce ── */
+.checkout-box.sealed {
+  animation: boxBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes boxBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
